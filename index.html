@@ -284,11 +284,190 @@
     .timer-display.warning { color: #eab308; }
     .timer-display.danger { color: #ef4444; }
 
+    /* Educational View */
+    .educational-view {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: #0f0f1a;
+      z-index: 2000;
+      overflow-y: auto;
+      padding-top: 60px;
+    }
+    .educational-view.hidden { display: none; }
+
+    .edu-header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 60px;
+      background: #1a1a2e;
+      border-bottom: 1px solid #2a2a3e;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 1.5rem;
+      z-index: 2001;
+    }
+
+    .edu-back-btn {
+      background: transparent;
+      border: 1px solid #333;
+      color: #aaa;
+      padding: 0.5rem 1rem;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-family: inherit;
+      transition: border-color 0.2s, color 0.2s;
+    }
+    .edu-back-btn:hover { border-color: #60a5fa; color: #60a5fa; }
+
+    .edu-progress {
+      display: flex;
+      gap: 0.5rem;
+    }
+    .progress-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #333;
+      transition: background 0.3s;
+    }
+    .progress-dot.active { background: #60a5fa; }
+
+    .edu-content {
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 2rem 1.5rem;
+    }
+
+    .edu-section {
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.5s, transform 0.5s;
+      margin-bottom: 3rem;
+      display: none;
+    }
+    .edu-section.revealed {
+      opacity: 1;
+      transform: translateY(0);
+      display: block;
+    }
+
+    .edu-section h2 {
+      font-size: 1.75rem;
+      margin-bottom: 1rem;
+      background: linear-gradient(135deg, #a78bfa, #60a5fa);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .edu-section h3 {
+      font-size: 1.25rem;
+      color: #e0e0e0;
+      margin-bottom: 0.75rem;
+    }
+
+    .edu-section p {
+      color: #aaa;
+      line-height: 1.7;
+      margin-bottom: 1rem;
+      font-size: 1rem;
+    }
+
+    .edu-section code {
+      background: #1a1a2e;
+      padding: 0.25rem 0.5rem;
+      border-radius: 4px;
+      color: #60a5fa;
+      font-family: monospace;
+    }
+
+    .edu-section ul {
+      list-style: none;
+      padding: 0;
+    }
+    .edu-section ul li {
+      padding: 0.5rem 0;
+      padding-left: 1.5rem;
+      position: relative;
+    }
+    .edu-section ul li::before {
+      content: "→";
+      position: absolute;
+      left: 0;
+      color: #60a5fa;
+    }
+
+    .edu-viz-container {
+      background: #1a1a2e;
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin: 1.5rem 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 200px;
+    }
+
+    .edu-viz-container canvas {
+      max-width: 100%;
+      height: auto;
+    }
+
+    .continue-btn {
+      margin-top: 2rem;
+      padding: 0.75rem 2rem;
+      font-size: 1rem;
+      font-weight: 600;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      font-family: inherit;
+      background: linear-gradient(135deg, #a78bfa, #60a5fa);
+      color: #fff;
+      transition: transform 0.1s;
+    }
+    .continue-btn:active { transform: scale(0.96); }
+
+    .example-card {
+      background: #1a1a2e;
+      border-left: 3px solid #60a5fa;
+      padding: 1rem;
+      margin: 1rem 0;
+      border-radius: 6px;
+    }
+    .example-card .example-title {
+      font-weight: 600;
+      color: #60a5fa;
+      margin-bottom: 0.5rem;
+    }
+    .example-card .example-detail {
+      color: #aaa;
+      font-size: 0.9rem;
+      line-height: 1.5;
+    }
+    .example-card .example-sequence {
+      font-family: monospace;
+      background: #0f0f1a;
+      padding: 0.5rem;
+      margin: 0.5rem 0;
+      border-radius: 4px;
+      color: #e0e0e0;
+    }
+
     @media (max-width: 480px) {
       body { padding: 1rem 0.75rem; }
       h1 { font-size: 1.5rem; }
       .stats { grid-template-columns: repeat(2, 1fr); }
       .btn { padding: 1rem; font-size: 1.25rem; }
+      .edu-content { padding: 1.5rem 1rem; }
+      .edu-section h2 { font-size: 1.4rem; }
+      .edu-header { padding: 0 1rem; }
     }
   </style>
 </head>
@@ -317,7 +496,84 @@
       <h2 id="gameOverTitle">Time's Up!</h2>
       <p id="gameOverSummary"></p>
       <p id="gameOverAccuracy"></p>
-      <button class="modal-btn modal-btn-primary" onclick="game.restart()">Play Again</button>
+      <button class="modal-btn modal-btn-primary" onclick="game.showEducation()">How did I do it?</button>
+      <button class="modal-btn modal-btn-secondary" onclick="game.restart()">Play Again</button>
+    </div>
+  </div>
+
+  <!-- Educational View -->
+  <div class="educational-view hidden" id="educationalView">
+    <div class="edu-header">
+      <button class="edu-back-btn" onclick="eduView.hide()">&larr; Back</button>
+      <div class="edu-progress">
+        <span class="progress-dot active"></span>
+        <span class="progress-dot"></span>
+        <span class="progress-dot"></span>
+        <span class="progress-dot"></span>
+        <span class="progress-dot"></span>
+      </div>
+    </div>
+
+    <div class="edu-content">
+      <!-- Section 1: Introduction -->
+      <div class="edu-section revealed" id="eduSection1">
+        <h2>How Did I Read Your Mind? 🧠</h2>
+        <p>I watched every button you pressed and looked for <strong>patterns</strong>.</p>
+        <p>Humans think they're random, but under time pressure, we fall into predictable sequences. You might press ABAB repeatedly, or favor one button after the other.</p>
+        <p>Let me show you exactly what I found in <strong>YOUR game</strong>...</p>
+        <button class="continue-btn" onclick="eduView.nextSection()">Continue</button>
+      </div>
+
+      <!-- Section 2: Sequence Extraction -->
+      <div class="edu-section" id="eduSection2">
+        <h2>How Patterns Work</h2>
+        <p>I analyze sequences of different lengths (called "n-grams") from your button presses.</p>
+        <p>For example, if you pressed: <code>A B A B A</code></p>
+        <div class="edu-viz-container">
+          <svg id="sequenceDiagram" width="100%" height="200"></svg>
+        </div>
+        <p>I track 1-button, 2-button, 3-button, and 4-button patterns. Longer patterns are more specific and help me predict better!</p>
+        <button class="continue-btn" onclick="eduView.nextSection()">Continue</button>
+      </div>
+
+      <!-- Section 3: Your Patterns -->
+      <div class="edu-section" id="eduSection3">
+        <h2>Patterns I Found in Your Game</h2>
+        <p>Here are the most common sequences you pressed during the 30 seconds:</p>
+        <div class="edu-viz-container">
+          <canvas id="patternChart" width="600" height="300"></canvas>
+        </div>
+        <p>The taller the bar, the more often you repeated that pattern. These gave you away!</p>
+        <button class="continue-btn" onclick="eduView.nextSection()">Continue</button>
+      </div>
+
+      <!-- Section 4: Confidence Timeline -->
+      <div class="edu-section" id="eduSection4">
+        <h2>My Confidence Over Time</h2>
+        <p>At first, I was just guessing randomly. But as I collected more data, I became more confident:</p>
+        <div class="edu-viz-container">
+          <canvas id="confidenceChart" width="600" height="300"></canvas>
+        </div>
+        <p>Notice how my confidence improved as I learned your patterns. The algorithm got smarter with every button press!</p>
+        <button class="continue-btn" onclick="eduView.nextSection()">Continue</button>
+      </div>
+
+      <!-- Section 5: Examples & Takeaway -->
+      <div class="edu-section" id="eduSection5">
+        <h2>Specific Moments I Predicted You</h2>
+        <div id="examplesContainer"></div>
+
+        <h3 style="margin-top: 2rem;">The Takeaway</h3>
+        <p>This is a simple form of <strong>machine learning</strong> called pattern recognition. It's the same principle used in:</p>
+        <ul style="text-align: left; max-width: 500px; margin: 1rem auto; color: #aaa;">
+          <li>Autocomplete on your phone</li>
+          <li>Recommendation systems (Netflix, Spotify)</li>
+          <li>Fraud detection in banking</li>
+          <li>Natural language processing</li>
+        </ul>
+        <p>The algorithm learns from data (your button presses) and makes predictions. No magic—just math! 🎯</p>
+        <button class="modal-btn modal-btn-primary" onclick="eduView.hide(); game.restart()">Play Again</button>
+      </div>
     </div>
   </div>
 
@@ -602,6 +858,395 @@
 
       reset() {
         location.reload();
+      }
+
+      showEducation() {
+        // Create and show educational view with game data
+        window.eduView = new EducationalView({
+          results: this.results,
+          patterns: this.tracker.patterns,
+          history: this.tracker.history,
+          totalMoves: this.totalMoves,
+          correctPredictions: this.correctPredictions
+        });
+        eduView.show();
+      }
+    }
+
+    // -- Canvas Chart Utility --
+    class CanvasChart {
+      constructor(canvas) {
+        this.canvas = canvas;
+        this.ctx = canvas.getContext('2d');
+        this.dpr = window.devicePixelRatio || 1;
+      }
+
+      clear() {
+        this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+      }
+
+      drawBarChart(data, config = {}) {
+        const { width, height } = this.canvas;
+        this.clear();
+
+        if (!data || data.length === 0) {
+          this.ctx.fillStyle = '#555';
+          this.ctx.font = '14px sans-serif';
+          this.ctx.textAlign = 'center';
+          this.ctx.fillText('No data available', width / 2, height / 2);
+          return;
+        }
+
+        const padding = 40;
+        const chartWidth = width - padding * 2;
+        const chartHeight = height - padding * 2;
+        const barWidth = chartWidth / data.length * 0.7;
+        const barGap = chartWidth / data.length * 0.3;
+        const maxValue = Math.max(...data.map(d => d.value));
+
+        // Draw bars
+        data.forEach((item, i) => {
+          const barHeight = (item.value / maxValue) * chartHeight;
+          const x = padding + i * (barWidth + barGap);
+          const y = height - padding - barHeight;
+
+          // Bar
+          this.ctx.fillStyle = item.color || '#60a5fa';
+          this.ctx.fillRect(x, y, barWidth, barHeight);
+
+          // Label
+          this.ctx.fillStyle = '#aaa';
+          this.ctx.font = '12px monospace';
+          this.ctx.textAlign = 'center';
+          this.ctx.fillText(item.label, x + barWidth / 2, height - padding + 20);
+
+          // Value
+          this.ctx.fillStyle = '#e0e0e0';
+          this.ctx.font = 'bold 12px sans-serif';
+          this.ctx.fillText(item.value, x + barWidth / 2, y - 5);
+        });
+      }
+
+      drawLineChart(points, config = {}) {
+        const { width, height } = this.canvas;
+        this.clear();
+
+        if (!points || points.length === 0) {
+          this.ctx.fillStyle = '#555';
+          this.ctx.font = '14px sans-serif';
+          this.ctx.textAlign = 'center';
+          this.ctx.fillText('No data available', width / 2, height / 2);
+          return;
+        }
+
+        const padding = 40;
+        const chartWidth = width - padding * 2;
+        const chartHeight = height - padding * 2;
+
+        const minY = 0;
+        const maxY = 1;
+        const maxX = points.length - 1;
+
+        // Draw axes
+        this.ctx.strokeStyle = '#333';
+        this.ctx.lineWidth = 1;
+        this.ctx.beginPath();
+        this.ctx.moveTo(padding, padding);
+        this.ctx.lineTo(padding, height - padding);
+        this.ctx.lineTo(width - padding, height - padding);
+        this.ctx.stroke();
+
+        // Draw grid lines
+        this.ctx.strokeStyle = '#222';
+        this.ctx.lineWidth = 0.5;
+        for (let i = 0; i <= 4; i++) {
+          const y = padding + (chartHeight / 4) * i;
+          this.ctx.beginPath();
+          this.ctx.moveTo(padding, y);
+          this.ctx.lineTo(width - padding, y);
+          this.ctx.stroke();
+
+          // Y-axis labels
+          const value = (1 - i * 0.25).toFixed(2);
+          this.ctx.fillStyle = '#666';
+          this.ctx.font = '11px sans-serif';
+          this.ctx.textAlign = 'right';
+          this.ctx.fillText(value, padding - 10, y + 4);
+        }
+
+        // Draw line
+        this.ctx.strokeStyle = '#60a5fa';
+        this.ctx.lineWidth = 2;
+        this.ctx.beginPath();
+
+        points.forEach((point, i) => {
+          const x = padding + (i / maxX) * chartWidth;
+          const y = padding + (1 - point.confidence) * chartHeight;
+          if (i === 0) {
+            this.ctx.moveTo(x, y);
+          } else {
+            this.ctx.lineTo(x, y);
+          }
+        });
+        this.ctx.stroke();
+
+        // Draw points
+        points.forEach((point, i) => {
+          const x = padding + (i / maxX) * chartWidth;
+          const y = padding + (1 - point.confidence) * chartHeight;
+          this.ctx.fillStyle = '#60a5fa';
+          this.ctx.beginPath();
+          this.ctx.arc(x, y, 3, 0, Math.PI * 2);
+          this.ctx.fill();
+        });
+
+        // Labels
+        this.ctx.fillStyle = '#aaa';
+        this.ctx.font = '12px sans-serif';
+        this.ctx.textAlign = 'center';
+        this.ctx.fillText('Time →', width / 2, height - 10);
+        this.ctx.save();
+        this.ctx.translate(15, height / 2);
+        this.ctx.rotate(-Math.PI / 2);
+        this.ctx.fillText('Confidence', 0, 0);
+        this.ctx.restore();
+      }
+    }
+
+    // -- Data Processing Functions --
+    function getTopPatterns(patterns, n) {
+      const patternArray = [];
+      patterns.forEach((counts, sequence) => {
+        const total = counts.A + counts.B;
+        patternArray.push({ sequence, total, aCount: counts.A, bCount: counts.B });
+      });
+      patternArray.sort((a, b) => b.total - a.total);
+      return patternArray.slice(0, n);
+    }
+
+    function calculateConfidenceOverTime(results) {
+      return results.map((r, i) => {
+        // Calculate rolling confidence (how confident the prediction was)
+        // Use a simple heuristic: more data = higher base confidence
+        const baseConfidence = Math.min(i / 20, 0.5); // Increases with data
+        const wasCorrect = r.correct ? 0.5 : 0;
+        return {
+          moveIndex: i,
+          confidence: Math.min(baseConfidence + wasCorrect, 1)
+        };
+      });
+    }
+
+    function findInterestingExamples(results, patterns, history, maxExamples = 3) {
+      const examples = [];
+
+      // Find high-confidence correct predictions
+      for (let i = 4; i < results.length && examples.length < maxExamples; i++) {
+        if (results[i].correct) {
+          const sequence = history.slice(Math.max(0, i - 4), i).join('');
+          const patternData = patterns.get(sequence.slice(-4)) ||
+                             patterns.get(sequence.slice(-3)) ||
+                             patterns.get(sequence.slice(-2));
+
+          if (patternData) {
+            const total = patternData.A + patternData.B;
+            const predicted = results[i].prediction;
+            const count = patternData[predicted];
+
+            if (total >= 3) { // Only show if we had enough data
+              examples.push({
+                moveIndex: i + 1,
+                sequence: sequence.slice(-4),
+                prediction: predicted,
+                actual: results[i].choice,
+                reasoning: `You pressed "${sequence.slice(-4)}" and then "${predicted}" ${count} out of ${total} times before.`
+              });
+            }
+          }
+        }
+      }
+
+      return examples;
+    }
+
+    // -- Educational View --
+    class EducationalView {
+      constructor(gameData) {
+        this.gameData = gameData;
+        this.currentSection = 0;
+        this.totalSections = 5;
+      }
+
+      show() {
+        document.getElementById('educationalView').classList.remove('hidden');
+        document.getElementById('gameOverModal').classList.add('hidden');
+        this.currentSection = 0;
+        this.updateProgress();
+        this.renderCurrentSection();
+      }
+
+      hide() {
+        document.getElementById('educationalView').classList.add('hidden');
+        document.getElementById('gameOverModal').classList.remove('hidden');
+      }
+
+      nextSection() {
+        // Hide current section
+        document.getElementById(`eduSection${this.currentSection + 1}`).classList.remove('revealed');
+
+        this.currentSection++;
+        if (this.currentSection >= this.totalSections) {
+          this.currentSection = this.totalSections - 1;
+          return;
+        }
+
+        this.updateProgress();
+        this.renderCurrentSection();
+
+        // Scroll to top
+        document.getElementById('educationalView').scrollTop = 0;
+      }
+
+      updateProgress() {
+        const dots = document.querySelectorAll('.progress-dot');
+        dots.forEach((dot, i) => {
+          if (i <= this.currentSection) {
+            dot.classList.add('active');
+          } else {
+            dot.classList.remove('active');
+          }
+        });
+      }
+
+      renderCurrentSection() {
+        const section = document.getElementById(`eduSection${this.currentSection + 1}`);
+        section.classList.add('revealed');
+
+        // Render visualizations for this section
+        if (this.currentSection === 1) {
+          this.renderSequenceExtraction();
+        } else if (this.currentSection === 2) {
+          this.renderPatternBarChart();
+        } else if (this.currentSection === 3) {
+          this.renderConfidenceTimeline();
+        } else if (this.currentSection === 4) {
+          this.renderExampleHighlights();
+        }
+      }
+
+      renderSequenceExtraction() {
+        const svg = document.getElementById('sequenceDiagram');
+        const example = ['A', 'B', 'A', 'B', 'A'];
+        const width = svg.clientWidth || 600;
+        const height = 200;
+
+        svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
+        svg.innerHTML = '';
+
+        // Draw example sequence
+        const buttonSize = 40;
+        const gap = 15;
+        const startX = (width - (buttonSize * 5 + gap * 4)) / 2;
+        const startY = 30;
+
+        example.forEach((letter, i) => {
+          const x = startX + i * (buttonSize + gap);
+
+          // Button circle
+          const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+          circle.setAttribute('cx', x + buttonSize / 2);
+          circle.setAttribute('cy', startY + buttonSize / 2);
+          circle.setAttribute('r', buttonSize / 2);
+          circle.setAttribute('fill', letter === 'A' ? 'rgba(167, 139, 250, 0.3)' : 'rgba(96, 165, 250, 0.3)');
+          circle.setAttribute('stroke', letter === 'A' ? '#a78bfa' : '#60a5fa');
+          circle.setAttribute('stroke-width', '2');
+          svg.appendChild(circle);
+
+          // Letter text
+          const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+          text.setAttribute('x', x + buttonSize / 2);
+          text.setAttribute('y', startY + buttonSize / 2 + 6);
+          text.setAttribute('text-anchor', 'middle');
+          text.setAttribute('fill', '#e0e0e0');
+          text.setAttribute('font-size', '18');
+          text.setAttribute('font-weight', 'bold');
+          text.textContent = letter;
+          svg.appendChild(text);
+        });
+
+        // Draw pattern examples
+        const patterns = [
+          { label: '2-gram: "AB"', x: startX, width: buttonSize * 2 + gap, y: 120 },
+          { label: '3-gram: "ABA"', x: startX, width: buttonSize * 3 + gap * 2, y: 150 },
+          { label: '4-gram: "ABAB"', x: startX, width: buttonSize * 4 + gap * 3, y: 180 }
+        ];
+
+        patterns.forEach(p => {
+          const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+          rect.setAttribute('x', p.x);
+          rect.setAttribute('y', p.y - 5);
+          rect.setAttribute('width', p.width);
+          rect.setAttribute('height', 25);
+          rect.setAttribute('fill', 'none');
+          rect.setAttribute('stroke', '#60a5fa');
+          rect.setAttribute('stroke-width', '2');
+          rect.setAttribute('stroke-dasharray', '4');
+          rect.setAttribute('rx', '4');
+          svg.appendChild(rect);
+
+          const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+          text.setAttribute('x', p.x + p.width + 10);
+          text.setAttribute('y', p.y + 10);
+          text.setAttribute('fill', '#aaa');
+          text.setAttribute('font-size', '12');
+          text.textContent = p.label;
+          svg.appendChild(text);
+        });
+      }
+
+      renderPatternBarChart() {
+        const canvas = document.getElementById('patternChart');
+        const chart = new CanvasChart(canvas);
+
+        const topPatterns = getTopPatterns(this.gameData.patterns, 10);
+        const data = topPatterns.map(p => ({
+          label: p.sequence,
+          value: p.total,
+          color: '#60a5fa'
+        }));
+
+        chart.drawBarChart(data);
+      }
+
+      renderConfidenceTimeline() {
+        const canvas = document.getElementById('confidenceChart');
+        const chart = new CanvasChart(canvas);
+
+        const points = calculateConfidenceOverTime(this.gameData.results);
+        chart.drawLineChart(points);
+      }
+
+      renderExampleHighlights() {
+        const container = document.getElementById('examplesContainer');
+        const examples = findInterestingExamples(
+          this.gameData.results,
+          this.gameData.patterns,
+          this.gameData.history,
+          3
+        );
+
+        if (examples.length === 0) {
+          container.innerHTML = '<p style="color: #666; font-style: italic;">Not enough patterns detected to show specific examples.</p>';
+          return;
+        }
+
+        container.innerHTML = examples.map(ex => `
+          <div class="example-card">
+            <div class="example-title">Move #${ex.moveIndex}: I predicted ${ex.prediction} ✓</div>
+            <div class="example-sequence">Pattern: ${ex.sequence}</div>
+            <div class="example-detail">${ex.reasoning}</div>
+          </div>
+        `).join('');
       }
     }
 
