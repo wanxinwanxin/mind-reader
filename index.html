@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mind Reader</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #0f0f1a;
+      color: #e0e0e0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 2rem 1rem;
+    }
+
+    h1 {
+      font-size: 2rem;
+      margin-bottom: 0.25rem;
+      background: linear-gradient(135deg, #a78bfa, #60a5fa);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .subtitle {
+      color: #888;
+      margin-bottom: 2rem;
+      font-size: 0.9rem;
+    }
+
+    .game-container {
+      max-width: 540px;
+      width: 100%;
+    }
+
+    /* Prediction banner */
+    .prediction-banner {
+      text-align: center;
+      padding: 1rem;
+      margin-bottom: 1.5rem;
+      border-radius: 12px;
+      background: #1a1a2e;
+      border: 1px solid #2a2a3e;
+      min-height: 68px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      transition: background 0.3s, border-color 0.3s;
+    }
+    .prediction-banner.correct {
+      background: #0a2e1a;
+      border-color: #22c55e;
+    }
+    .prediction-banner.incorrect {
+      background: #2e0a1a;
+      border-color: #ef4444;
+    }
+    .prediction-banner .label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: #888;
+      margin-bottom: 0.25rem;
+    }
+    .prediction-banner .value {
+      font-size: 1.5rem;
+      font-weight: 700;
+    }
+    .prediction-banner .feedback {
+      font-size: 0.8rem;
+      margin-top: 0.25rem;
+    }
+
+    /* Buttons */
+    .buttons {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+    .btn {
+      padding: 1.25rem 2rem;
+      font-size: 1.5rem;
+      font-weight: 700;
+      border: 2px solid;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: transform 0.1s, box-shadow 0.15s;
+      background: transparent;
+      font-family: inherit;
+    }
+    .btn:active { transform: scale(0.96); }
+    .btn-a {
+      color: #a78bfa;
+      border-color: #a78bfa;
+    }
+    .btn-a:hover { background: rgba(167, 139, 250, 0.1); box-shadow: 0 0 20px rgba(167, 139, 250, 0.2); }
+    .btn-b {
+      color: #60a5fa;
+      border-color: #60a5fa;
+    }
+    .btn-b:hover { background: rgba(96, 165, 250, 0.1); box-shadow: 0 0 20px rgba(96, 165, 250, 0.2); }
+
+    .hint {
+      text-align: center;
+      font-size: 0.75rem;
+      color: #555;
+      margin-bottom: 1.5rem;
+    }
+
+    /* Stats grid */
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.75rem;
+      margin-bottom: 1.5rem;
+    }
+    .stat {
+      background: #1a1a2e;
+      border-radius: 10px;
+      padding: 0.75rem 0.5rem;
+      text-align: center;
+    }
+    .stat .stat-value {
+      font-size: 1.4rem;
+      font-weight: 700;
+    }
+    .stat .stat-label {
+      font-size: 0.65rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #888;
+      margin-top: 0.15rem;
+    }
+
+    /* Confidence bar */
+    .confidence-section {
+      margin-bottom: 1.5rem;
+    }
+    .confidence-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.75rem;
+      color: #888;
+      margin-bottom: 0.35rem;
+    }
+    .confidence-bar {
+      height: 6px;
+      background: #1a1a2e;
+      border-radius: 3px;
+      overflow: hidden;
+    }
+    .confidence-fill {
+      height: 100%;
+      border-radius: 3px;
+      background: linear-gradient(90deg, #ef4444, #eab308, #22c55e);
+      transition: width 0.3s;
+      width: 0%;
+    }
+
+    /* History */
+    .history-section {
+      background: #1a1a2e;
+      border-radius: 12px;
+      padding: 1rem;
+      margin-bottom: 1.5rem;
+    }
+    .history-title {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: #888;
+      margin-bottom: 0.75rem;
+    }
+    .history-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+    .history-item {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.7rem;
+      font-weight: 700;
+      position: relative;
+    }
+    .history-item.a { background: rgba(167, 139, 250, 0.2); color: #a78bfa; }
+    .history-item.b { background: rgba(96, 165, 250, 0.2); color: #60a5fa; }
+    .history-item.guessed-right {
+      box-shadow: 0 0 0 2px #22c55e;
+    }
+    .history-empty {
+      color: #555;
+      font-size: 0.85rem;
+      font-style: italic;
+    }
+
+    /* Reset */
+    .reset-btn {
+      display: block;
+      margin: 0 auto;
+      padding: 0.5rem 1.5rem;
+      background: transparent;
+      border: 1px solid #333;
+      border-radius: 8px;
+      color: #888;
+      cursor: pointer;
+      font-size: 0.8rem;
+      font-family: inherit;
+      transition: border-color 0.2s, color 0.2s;
+    }
+    .reset-btn:hover { border-color: #ef4444; color: #ef4444; }
+
+    /* Modal overlay */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.85);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      padding: 1rem;
+    }
+    .modal-overlay.hidden { display: none; }
+    .modal {
+      background: #1a1a2e;
+      border: 1px solid #2a2a3e;
+      border-radius: 16px;
+      padding: 2rem;
+      max-width: 480px;
+      text-align: center;
+    }
+    .modal h2 {
+      font-size: 1.5rem;
+      margin-bottom: 1rem;
+      color: #e0e0e0;
+    }
+    .modal p {
+      color: #aaa;
+      line-height: 1.6;
+      margin-bottom: 1.5rem;
+    }
+    .modal-btn {
+      padding: 0.75rem 2rem;
+      font-size: 1rem;
+      font-weight: 600;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      font-family: inherit;
+      transition: transform 0.1s;
+    }
+    .modal-btn:active { transform: scale(0.96); }
+    .modal-btn-primary {
+      background: linear-gradient(135deg, #a78bfa, #60a5fa);
+      color: #fff;
+    }
+    .modal-btn-secondary {
+      background: #2a2a3e;
+      color: #aaa;
+      margin-left: 0.5rem;
+    }
+
+    /* Timer */
+    .timer-display {
+      font-size: 2rem;
+      font-weight: 700;
+      text-align: center;
+      margin-bottom: 1rem;
+      color: #60a5fa;
+    }
+    .timer-display.warning { color: #eab308; }
+    .timer-display.danger { color: #ef4444; }
+
+    @media (max-width: 480px) {
+      body { padding: 1rem 0.75rem; }
+      h1 { font-size: 1.5rem; }
+      .stats { grid-template-columns: repeat(2, 1fr); }
+      .btn { padding: 1rem; font-size: 1.25rem; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Setup Modal -->
+  <div class="modal-overlay" id="setupModal">
+    <div class="modal">
+      <h2>🧠 Mind Reader Challenge</h2>
+      <p>
+        I'll try to predict which button you'll press by learning your patterns.
+      </p>
+      <p>
+        <strong>The Challenge:</strong> Press A or B buttons <strong>60 times in 30 seconds</strong>.
+        Try to be as random as possible!
+      </p>
+      <p>
+        Press OK when you're ready. The timer starts immediately.
+      </p>
+      <button class="modal-btn modal-btn-primary" onclick="game.startGame()">OK, Let's Go!</button>
+    </div>
+  </div>
+
+  <!-- Game Over Modal -->
+  <div class="modal-overlay hidden" id="gameOverModal">
+    <div class="modal">
+      <h2 id="gameOverTitle">Time's Up!</h2>
+      <p id="gameOverSummary"></p>
+      <p id="gameOverAccuracy"></p>
+      <button class="modal-btn modal-btn-primary" onclick="game.restart()">Play Again</button>
+    </div>
+  </div>
+
+  <h1>Mind Reader</h1>
+  <p class="subtitle">Press A or B. I'll try to predict your choice.</p>
+
+  <div class="game-container">
+    <!-- Timer -->
+    <div class="timer-display" id="timerDisplay">30.0s</div>
+    <div class="prediction-banner" id="predictionBanner">
+      <div class="label">Status</div>
+      <div class="value" id="predictionValue">I'm ready...</div>
+      <div class="feedback" id="feedbackText">Press A or B to begin</div>
+    </div>
+
+    <div class="buttons">
+      <button class="btn btn-a" id="btnA" onclick="game.play('A')">A</button>
+      <button class="btn btn-b" id="btnB" onclick="game.play('B')">B</button>
+    </div>
+    <p class="hint">Keyboard: press <strong>A</strong> or <strong>B</strong></p>
+
+    <div class="stats">
+      <div class="stat">
+        <div class="stat-value" id="statTotal">0 / 60</div>
+        <div class="stat-label">Progress</div>
+      </div>
+      <div class="stat">
+        <div class="stat-value" id="statCorrect">0</div>
+        <div class="stat-label">Correct</div>
+      </div>
+      <div class="stat">
+        <div class="stat-value" id="statRate">--</div>
+        <div class="stat-label">Accuracy</div>
+      </div>
+      <div class="stat">
+        <div class="stat-value" id="statStreak">0</div>
+        <div class="stat-label">Streak</div>
+      </div>
+    </div>
+
+    <div class="confidence-section">
+      <div class="confidence-header">
+        <span>Confidence</span>
+        <span id="confidenceText">--</span>
+      </div>
+      <div class="confidence-bar">
+        <div class="confidence-fill" id="confidenceFill"></div>
+      </div>
+    </div>
+
+    <div class="history-section">
+      <div class="history-title">History (last 30)</div>
+      <div class="history-list" id="historyList">
+        <span class="history-empty">No moves yet</span>
+      </div>
+    </div>
+
+    <button class="reset-btn" onclick="game.reset()">Reset Game</button>
+  </div>
+
+  <script>
+    // -- Pattern Tracker --
+    class PatternTracker {
+      constructor(maxN = 4) {
+        this.maxN = maxN;
+        this.history = [];
+        // patterns: Map<sequence_string, { A: count, B: count }>
+        this.patterns = new Map();
+      }
+
+      addMove(move) {
+        // Before adding, update pattern maps using prior sequences ending here
+        for (let n = 1; n <= this.maxN; n++) {
+          if (this.history.length >= n) {
+            const seq = this.history.slice(-n).join('');
+            if (!this.patterns.has(seq)) {
+              this.patterns.set(seq, { A: 0, B: 0 });
+            }
+            this.patterns.get(seq)[move]++;
+          }
+        }
+        this.history.push(move);
+        // Cap history at 200 to bound memory
+        if (this.history.length > 200) {
+          this.history = this.history.slice(-200);
+        }
+      }
+
+      getPrediction() {
+        // Try longest sequence first, fall back to shorter
+        for (let n = this.maxN; n >= 1; n--) {
+          if (this.history.length < n) continue;
+          const seq = this.history.slice(-n).join('');
+          const counts = this.patterns.get(seq);
+          if (!counts) continue;
+          const total = counts.A + counts.B;
+          if (total < 2) continue; // need minimum observations
+          const bestMove = counts.A >= counts.B ? 'A' : 'B';
+          const bestCount = Math.max(counts.A, counts.B);
+          const confidence = bestCount / total;
+          return {
+            move: bestMove,
+            confidence,
+            reasoning: `${n}-gram "${seq}" -> ${bestMove} (${bestCount}/${total})`
+          };
+        }
+        // Cold start: random guess
+        const move = Math.random() < 0.5 ? 'A' : 'B';
+        return { move, confidence: 0.5, reasoning: 'Random guess (learning...)' };
+      }
+
+      clear() {
+        this.history = [];
+        this.patterns.clear();
+      }
+    }
+
+    // -- Game --
+    class MindReaderGame {
+      constructor() {
+        this.tracker = new PatternTracker(4);
+        this.totalMoves = 0;
+        this.correctPredictions = 0;
+        this.currentStreak = 0;
+        this.longestStreak = 0;
+        this.results = []; // { choice, prediction, correct }
+        this.currentPrediction = null;
+        this.preparing = false;
+        this.gameActive = false;
+        this.timeRemaining = 30;
+        this.timerInterval = null;
+        this.targetMoves = 60;
+
+        // Prepare the first prediction
+        this.currentPrediction = this.tracker.getPrediction();
+      }
+
+      startGame() {
+        document.getElementById('setupModal').classList.add('hidden');
+        this.gameActive = true;
+        this.timeRemaining = 30;
+        this.startTimer();
+      }
+
+      startTimer() {
+        const timerEl = document.getElementById('timerDisplay');
+        this.timerInterval = setInterval(() => {
+          this.timeRemaining -= 0.1;
+          if (this.timeRemaining <= 0) {
+            this.timeRemaining = 0;
+            this.endGame();
+          }
+          timerEl.textContent = this.timeRemaining.toFixed(1) + 's';
+
+          // Color coding
+          timerEl.classList.remove('warning', 'danger');
+          if (this.timeRemaining <= 10 && this.timeRemaining > 5) {
+            timerEl.classList.add('warning');
+          } else if (this.timeRemaining <= 5) {
+            timerEl.classList.add('danger');
+          }
+        }, 100);
+      }
+
+      endGame() {
+        clearInterval(this.timerInterval);
+        this.gameActive = false;
+
+        // Show game over modal
+        const modal = document.getElementById('gameOverModal');
+        const title = document.getElementById('gameOverTitle');
+        const summary = document.getElementById('gameOverSummary');
+        const accuracy = document.getElementById('gameOverAccuracy');
+
+        if (this.totalMoves >= this.targetMoves) {
+          title.textContent = '🎉 Challenge Complete!';
+          summary.textContent = `You pressed ${this.totalMoves} buttons in 30 seconds!`;
+        } else {
+          title.textContent = '⏰ Time\'s Up!';
+          summary.textContent = `You pressed ${this.totalMoves} / ${this.targetMoves} buttons.`;
+        }
+
+        const rate = this.totalMoves > 0
+          ? Math.round((this.correctPredictions / this.totalMoves) * 100)
+          : 0;
+        accuracy.textContent = `I predicted ${this.correctPredictions} correctly (${rate}% accuracy). ${
+          rate >= 60 ? 'I could read your mind! 🧠' :
+          rate >= 50 ? 'You were somewhat predictable.' :
+          'You were too random for me!'
+        }`;
+
+        modal.classList.remove('hidden');
+      }
+
+      restart() {
+        location.reload();
+      }
+
+      play(choice) {
+        if (this.preparing || !this.gameActive) return;
+        this.preparing = true;
+
+        const prediction = this.currentPrediction;
+        const correct = prediction.move === choice;
+
+        this.totalMoves++;
+        if (correct) {
+          this.correctPredictions++;
+          this.currentStreak++;
+          if (this.currentStreak > this.longestStreak) {
+            this.longestStreak = this.currentStreak;
+          }
+        } else {
+          this.currentStreak = 0;
+        }
+
+        this.results.push({ choice, prediction: prediction.move, correct });
+
+        // Update patterns with the new move
+        this.tracker.addMove(choice);
+
+        // Prepare next prediction
+        this.currentPrediction = this.tracker.getPrediction();
+
+        // Render
+        this.render(choice, prediction, correct);
+
+        this.preparing = false;
+      }
+
+      render(lastChoice, lastPrediction, wasCorrect) {
+        // Prediction banner
+        const banner = document.getElementById('predictionBanner');
+        const predValue = document.getElementById('predictionValue');
+        const feedback = document.getElementById('feedbackText');
+
+        banner.classList.remove('correct', 'incorrect');
+        banner.classList.add(wasCorrect ? 'correct' : 'incorrect');
+
+        predValue.textContent = wasCorrect
+          ? `I predicted ${lastPrediction.move} - Correct!`
+          : `I predicted ${lastPrediction.move} - Wrong`;
+        feedback.textContent = lastPrediction.reasoning;
+
+        // After a brief moment, reset to neutral state (don't reveal next prediction)
+        setTimeout(() => {
+          banner.classList.remove('correct', 'incorrect');
+          predValue.textContent = 'I\'m thinking...';
+          feedback.textContent = `Confidence: ${Math.round(this.currentPrediction.confidence * 100)}%`;
+        }, 1200);
+
+        // Stats
+        document.getElementById('statTotal').textContent = `${this.totalMoves} / ${this.targetMoves}`;
+        document.getElementById('statCorrect').textContent = this.correctPredictions;
+        document.getElementById('statRate').textContent =
+          this.totalMoves > 0
+            ? Math.round((this.correctPredictions / this.totalMoves) * 100) + '%'
+            : '--';
+        document.getElementById('statStreak').textContent = this.currentStreak;
+
+        // Check if reached target
+        if (this.totalMoves >= this.targetMoves) {
+          this.endGame();
+        }
+
+        // Confidence
+        const conf = this.currentPrediction.confidence;
+        document.getElementById('confidenceText').textContent = Math.round(conf * 100) + '%';
+        document.getElementById('confidenceFill').style.width = Math.round(conf * 100) + '%';
+
+        // History
+        const historyEl = document.getElementById('historyList');
+        const recent = this.results.slice(-30);
+        historyEl.innerHTML = recent
+          .map(r => {
+            const cls = r.choice === 'A' ? 'a' : 'b';
+            const ring = r.correct ? ' guessed-right' : '';
+            return `<div class="history-item ${cls}${ring}" title="${r.correct ? 'Predicted correctly' : 'Missed'}">${r.choice}</div>`;
+          })
+          .join('');
+      }
+
+      reset() {
+        location.reload();
+      }
+    }
+
+    const game = new MindReaderGame();
+
+    // Keyboard shortcuts
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'a' || e.key === 'A') game.play('A');
+      if (e.key === 'b' || e.key === 'B') game.play('B');
+    });
+  </script>
+</body>
+</html>
