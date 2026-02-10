@@ -1,0 +1,15 @@
+{
+  "name": "mind-reader",
+  "version": "1.0.0",
+  "description": "A web-based mind reader game with pattern recognition",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "keywords": ["game", "mind-reader", "pattern-recognition"],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.18.2"
+  }
+}
