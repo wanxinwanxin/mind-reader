@@ -1,17 +1,10 @@
-const express = require('express');
-const path = require('path');
+require('dotenv').config();
+const app = require('./server/app');
 
-const app = express();
 const PORT = process.env.PORT || 3000;
 
-// Serve static files
-app.use(express.static(__dirname));
-
-// Serve index.html for root route
-app.get('/', (req, res) => {
-  res.sendFile(path.join(__dirname, 'index.html'));
-});
-
 app.listen(PORT, () => {
-  console.log(`Mind Reader game running on port ${PORT}`);
+  console.log(`\n🎮 Mind Reader game running on port ${PORT}`);
+  console.log(`📍 URL: http://localhost:${PORT}`);
+  console.log(`🌍 Environment: ${process.env.NODE_ENV || 'development'}\n`);
 });

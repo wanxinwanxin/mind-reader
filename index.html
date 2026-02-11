@@ -219,6 +219,49 @@
     }
     .reset-btn:hover { border-color: #ef4444; color: #ef4444; }
 
+    /* User Header */
+    .user-header {
+      position: fixed;
+      top: 1rem;
+      right: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      background: #1a1a2e;
+      border: 1px solid #2a2a3e;
+      border-radius: 12px;
+      padding: 0.5rem 1rem;
+      z-index: 100;
+    }
+    .user-header.hidden { display: none; }
+    .user-info {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .user-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 2px solid #a78bfa;
+    }
+    .user-header #userName {
+      font-size: 0.9rem;
+      color: #e0e0e0;
+    }
+    .logout-btn {
+      padding: 0.4rem 0.8rem;
+      background: transparent;
+      border: 1px solid #444;
+      border-radius: 6px;
+      color: #888;
+      cursor: pointer;
+      font-size: 0.8rem;
+      font-family: inherit;
+      transition: border-color 0.2s, color 0.2s;
+    }
+    .logout-btn:hover { border-color: #ef4444; color: #ef4444; }
+
     /* Modal overlay */
     .modal-overlay {
       position: fixed;
@@ -271,6 +314,109 @@
       background: #2a2a3e;
       color: #aaa;
       margin-left: 0.5rem;
+    }
+
+    /* Leaderboard Modal */
+    .leaderboard-modal {
+      max-width: 700px;
+      max-height: 80vh;
+      overflow-y: auto;
+    }
+    .leaderboard-filters {
+      display: flex;
+      justify-content: center;
+      gap: 1rem;
+      margin: 1rem 0;
+    }
+    .leaderboard-filters label {
+      font-size: 0.9rem;
+      color: #aaa;
+    }
+    .leaderboard-filters select {
+      margin-left: 0.5rem;
+      padding: 0.4rem 0.8rem;
+      background: #2a2a3e;
+      border: 1px solid #444;
+      border-radius: 6px;
+      color: #e0e0e0;
+      font-family: inherit;
+      cursor: pointer;
+    }
+    .leaderboard-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1rem 0;
+      font-size: 0.9rem;
+    }
+    .leaderboard-table thead {
+      background: #2a2a3e;
+    }
+    .leaderboard-table th {
+      padding: 0.75rem 0.5rem;
+      text-align: left;
+      font-weight: 600;
+      color: #aaa;
+      text-transform: uppercase;
+      font-size: 0.75rem;
+      letter-spacing: 0.05em;
+    }
+    .leaderboard-table td {
+      padding: 0.75rem 0.5rem;
+      border-bottom: 1px solid #2a2a3e;
+    }
+    .leaderboard-table tr.current-user {
+      background: #2a1a3e;
+      border: 1px solid #a78bfa;
+    }
+    .leaderboard-table .rank-cell {
+      font-weight: 700;
+      color: #a78bfa;
+    }
+    .leaderboard-table .player-cell {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .leaderboard-table .player-avatar {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 1px solid #444;
+    }
+    .leaderboard-pagination {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+    .leaderboard-pagination button {
+      padding: 0.5rem 1rem;
+      background: transparent;
+      border: 1px solid #444;
+      border-radius: 6px;
+      color: #aaa;
+      cursor: pointer;
+      font-family: inherit;
+      transition: border-color 0.2s, color 0.2s;
+    }
+    .leaderboard-pagination button:hover {
+      border-color: #a78bfa;
+      color: #a78bfa;
+    }
+    .leaderboard-pagination button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    .leaderboard-pagination button:disabled:hover {
+      border-color: #444;
+      color: #aaa;
+    }
+    .leaderboard-empty {
+      text-align: center;
+      padding: 2rem;
+      color: #888;
+      font-style: italic;
     }
 
     /* Timer */
@@ -496,8 +642,62 @@
       <h2 id="gameOverTitle">Time's Up!</h2>
       <p id="gameOverSummary"></p>
       <p id="gameOverAccuracy"></p>
+      <p id="gameOverRank" style="color: #a78bfa; font-weight: 600; margin-top: 1rem;"></p>
       <button class="modal-btn modal-btn-primary" onclick="game.showEducation()">How did I do it?</button>
+      <button class="modal-btn modal-btn-secondary" onclick="showLeaderboard()">View Leaderboard</button>
       <button class="modal-btn modal-btn-secondary" onclick="game.restart()">Play Again</button>
+    </div>
+  </div>
+
+  <!-- Login Modal -->
+  <div class="modal-overlay hidden" id="loginModal">
+    <div class="modal">
+      <h2>🎮 Welcome to Mind Reader!</h2>
+      <p>
+        To save your scores and compete on the leaderboard, please log in with Twitter.
+      </p>
+      <p style="font-size: 0.9rem; color: #888; margin-top: 1rem;">
+        <strong>Why login?</strong><br>
+        • See your rank on the global leaderboard<br>
+        • Track your improvement over time<br>
+        • Compete with other players
+      </p>
+      <button class="modal-btn modal-btn-primary" onclick="handleLogin()">
+        <span style="display: inline-flex; align-items: center; gap: 0.5rem;">
+          🐦 Login with Twitter
+        </span>
+      </button>
+      <button class="modal-btn modal-btn-secondary" onclick="hideLoginModal()">Maybe Later</button>
+    </div>
+  </div>
+
+  <!-- Leaderboard Modal -->
+  <div class="modal-overlay hidden" id="leaderboardModal">
+    <div class="modal leaderboard-modal">
+      <h2>🏆 Leaderboard</h2>
+
+      <div class="leaderboard-filters">
+        <label>
+          Time Range:
+          <select id="timeRangeFilter" onchange="handleLeaderboardFilter()">
+            <option value="all">All Time</option>
+            <option value="7d">Last 7 Days</option>
+            <option value="30d">Last 30 Days</option>
+          </select>
+        </label>
+      </div>
+
+      <div id="leaderboardContent" style="margin: 1.5rem 0;">
+        <div style="text-align: center; color: #888;">Loading...</div>
+      </div>
+
+      <div class="leaderboard-pagination" id="leaderboardPagination" style="display: none;">
+        <button onclick="handleLeaderboardPagination('prev')" id="prevPageBtn">← Previous</button>
+        <span id="pageInfo">Page 1</span>
+        <button onclick="handleLeaderboardPagination('next')" id="nextPageBtn">Next →</button>
+      </div>
+
+      <button class="modal-btn modal-btn-secondary" onclick="hideLeaderboard()" style="margin-top: 1rem;">Close</button>
     </div>
   </div>
 
@@ -575,6 +775,15 @@
         <button class="modal-btn modal-btn-primary" onclick="eduView.hide(); game.restart()">Play Again</button>
       </div>
     </div>
+  </div>
+
+  <!-- User Header (shown when logged in) -->
+  <div id="userHeader" class="user-header hidden">
+    <div class="user-info">
+      <img id="userAvatar" src="" alt="User avatar" class="user-avatar">
+      <span id="userName">Username</span>
+    </div>
+    <button class="logout-btn" onclick="handleLogout()">Logout</button>
   </div>
 
   <h1>Mind Reader</h1>
@@ -738,7 +947,7 @@
         }, 100);
       }
 
-      endGame() {
+      async endGame() {
         clearInterval(this.timerInterval);
         this.gameActive = false;
 
@@ -747,6 +956,7 @@
         const title = document.getElementById('gameOverTitle');
         const summary = document.getElementById('gameOverSummary');
         const accuracy = document.getElementById('gameOverAccuracy');
+        const rankEl = document.getElementById('gameOverRank');
 
         if (this.totalMoves >= this.targetMoves) {
           title.textContent = '🎉 Challenge Complete!';
@@ -766,6 +976,50 @@
         }`;
 
         modal.classList.remove('hidden');
+
+        // Submit game if user is authenticated
+        if (currentUser) {
+          rankEl.textContent = 'Submitting your score...';
+          await this.submitGame();
+        } else {
+          rankEl.textContent = 'Login to save your score and see your rank!';
+        }
+      }
+
+      async submitGame() {
+        try {
+          const gameData = {
+            totalMoves: this.totalMoves,
+            correctPredictions: this.correctPredictions,
+            accuracy: this.correctPredictions / this.totalMoves,
+            longestStreak: this.longestStreak,
+            timeSpent: 30 - this.timeRemaining
+          };
+
+          const response = await fetch('/api/games', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json'
+            },
+            credentials: 'include',
+            body: JSON.stringify(gameData)
+          });
+
+          if (!response.ok) {
+            throw new Error('Failed to submit game');
+          }
+
+          const result = await response.json();
+
+          // Update rank display
+          const rankEl = document.getElementById('gameOverRank');
+          rankEl.textContent = `🏆 Your rank: #${result.rank} out of ${result.totalPlayers} players!`;
+
+        } catch (error) {
+          console.error('Game submission error:', error);
+          const rankEl = document.getElementById('gameOverRank');
+          rankEl.textContent = 'Failed to submit score. Please try again.';
+        }
       }
 
       restart() {
@@ -1250,6 +1504,215 @@
       }
     }
 
+    // ========== AUTHENTICATION ==========
+    let currentUser = null;
+
+    // Check authentication status on page load
+    async function checkAuth() {
+      try {
+        const response = await fetch('/auth/me', {
+          credentials: 'include' // Include cookies
+        });
+        const data = await response.json();
+
+        if (data.user) {
+          currentUser = data.user;
+          updateUIForAuth(data.user);
+        } else {
+          currentUser = null;
+          // Don't show login modal immediately - let user play first
+        }
+      } catch (error) {
+        console.error('Auth check failed:', error);
+        currentUser = null;
+      }
+    }
+
+    // Update UI based on authentication state
+    function updateUIForAuth(user) {
+      const userHeader = document.getElementById('userHeader');
+      const userAvatar = document.getElementById('userAvatar');
+      const userName = document.getElementById('userName');
+
+      if (user) {
+        // Show user header
+        userHeader.classList.remove('hidden');
+        userAvatar.src = user.avatarUrl || '';
+        userName.textContent = `@${user.username}`;
+      } else {
+        // Hide user header
+        userHeader.classList.add('hidden');
+      }
+    }
+
+    // Handle login button click
+    async function handleLogin() {
+      try {
+        // Request OAuth URL from backend
+        const response = await fetch('/auth/twitter', {
+          method: 'POST',
+          credentials: 'include'
+        });
+
+        const data = await response.json();
+
+        if (data.authUrl) {
+          // Redirect to Twitter OAuth
+          window.location.href = data.authUrl;
+        } else {
+          alert('Failed to initiate login. Please try again.');
+        }
+      } catch (error) {
+        console.error('Login error:', error);
+        alert('Login failed. Please try again.');
+      }
+    }
+
+    // Handle logout
+    async function handleLogout() {
+      try {
+        const response = await fetch('/auth/logout', {
+          method: 'POST',
+          credentials: 'include'
+        });
+
+        if (response.ok) {
+          currentUser = null;
+          updateUIForAuth(null);
+          alert('Logged out successfully!');
+        }
+      } catch (error) {
+        console.error('Logout error:', error);
+        alert('Logout failed. Please try again.');
+      }
+    }
+
+    // Show/hide login modal
+    function showLoginModal() {
+      document.getElementById('loginModal').classList.remove('hidden');
+    }
+
+    function hideLoginModal() {
+      document.getElementById('loginModal').classList.add('hidden');
+    }
+
+    // ========== LEADERBOARD ==========
+    let currentPage = 1;
+    let currentTimeRange = 'all';
+
+    // Show leaderboard modal
+    async function showLeaderboard() {
+      document.getElementById('leaderboardModal').classList.remove('hidden');
+      currentPage = 1;
+      currentTimeRange = document.getElementById('timeRangeFilter').value;
+      await fetchAndRenderLeaderboard();
+    }
+
+    // Hide leaderboard modal
+    function hideLeaderboard() {
+      document.getElementById('leaderboardModal').classList.add('hidden');
+    }
+
+    // Handle time range filter change
+    async function handleLeaderboardFilter() {
+      currentTimeRange = document.getElementById('timeRangeFilter').value;
+      currentPage = 1;
+      await fetchAndRenderLeaderboard();
+    }
+
+    // Handle pagination
+    async function handleLeaderboardPagination(direction) {
+      if (direction === 'prev' && currentPage > 1) {
+        currentPage--;
+      } else if (direction === 'next') {
+        currentPage++;
+      }
+      await fetchAndRenderLeaderboard();
+    }
+
+    // Fetch and render leaderboard
+    async function fetchAndRenderLeaderboard() {
+      const contentEl = document.getElementById('leaderboardContent');
+      contentEl.innerHTML = '<div style="text-align: center; color: #888;">Loading...</div>';
+
+      try {
+        const params = new URLSearchParams({
+          timeRange: currentTimeRange,
+          page: currentPage,
+          limit: 50
+        });
+
+        const response = await fetch(`/api/leaderboard?${params}`, {
+          credentials: 'include'
+        });
+
+        if (!response.ok) {
+          throw new Error('Failed to fetch leaderboard');
+        }
+
+        const data = await response.json();
+        renderLeaderboard(data);
+      } catch (error) {
+        console.error('Leaderboard fetch error:', error);
+        contentEl.innerHTML = '<div class="leaderboard-empty">Failed to load leaderboard. Please try again.</div>';
+      }
+    }
+
+    // Render leaderboard table
+    function renderLeaderboard(data) {
+      const contentEl = document.getElementById('leaderboardContent');
+      const paginationEl = document.getElementById('leaderboardPagination');
+      const pageInfoEl = document.getElementById('pageInfo');
+      const prevBtn = document.getElementById('prevPageBtn');
+      const nextBtn = document.getElementById('nextPageBtn');
+
+      if (data.leaderboard.length === 0) {
+        contentEl.innerHTML = '<div class="leaderboard-empty">No players yet. Be the first to play!</div>';
+        paginationEl.style.display = 'none';
+        return;
+      }
+
+      // Build table HTML
+      let tableHTML = '<table class="leaderboard-table"><thead><tr>';
+      tableHTML += '<th>Rank</th>';
+      tableHTML += '<th>Player</th>';
+      tableHTML += '<th>Games</th>';
+      tableHTML += '<th>Avg Accuracy</th>';
+      tableHTML += '<th>Best</th>';
+      tableHTML += '<th>Streak</th>';
+      tableHTML += '</tr></thead><tbody>';
+
+      data.leaderboard.forEach(entry => {
+        const isCurrentUser = currentUser && entry.userId === currentUser.id;
+        const rowClass = isCurrentUser ? 'current-user' : '';
+
+        tableHTML += `<tr class="${rowClass}">`;
+        tableHTML += `<td class="rank-cell">#${entry.rank}</td>`;
+        tableHTML += `<td class="player-cell">
+          <img src="${entry.avatarUrl || ''}" alt="${entry.username}" class="player-avatar">
+          <div>
+            <div style="font-weight: 600;">@${entry.username}</div>
+            ${isCurrentUser ? '<div style="font-size: 0.75rem; color: #a78bfa;">You</div>' : ''}
+          </div>
+        </td>`;
+        tableHTML += `<td>${entry.totalGames}</td>`;
+        tableHTML += `<td>${(entry.avgAccuracy * 100).toFixed(1)}%</td>`;
+        tableHTML += `<td>${(entry.bestAccuracy * 100).toFixed(1)}%</td>`;
+        tableHTML += `<td>${entry.longestStreak}</td>`;
+        tableHTML += '</tr>';
+      });
+
+      tableHTML += '</tbody></table>';
+
+      contentEl.innerHTML = tableHTML;
+
+      // Update pagination
+      paginationEl.style.display = 'flex';
+      pageInfoEl.textContent = `Page ${data.pagination.page} of ${data.pagination.totalPages}`;
+      prevBtn.disabled = data.pagination.page <= 1;
+      nextBtn.disabled = data.pagination.page >= data.pagination.totalPages;
+    }
+
     const game = new MindReaderGame();
 
     // Keyboard shortcuts
@@ -1257,6 +1720,9 @@
       if (e.key === 'a' || e.key === 'A') game.play('A');
       if (e.key === 'b' || e.key === 'B') game.play('B');
     });
+
+    // Check authentication on page load
+    checkAuth();
   </script>
 </body>
 </html>

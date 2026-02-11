@@ -4,12 +4,25 @@
   "description": "A web-based mind reader game with pattern recognition",
   "main": "server.js",
   "scripts": {
-    "start": "node server.js"
+    "start": "node server.js",
+    "migrate": "node db/migrate.js",
+    "deploy": "npm run migrate && npm start",
+    "dev": "nodemon server.js"
   },
   "keywords": ["game", "mind-reader", "pattern-recognition"],
   "author": "",
   "license": "MIT",
   "dependencies": {
-    "express": "^4.18.2"
+    "express": "^4.18.2",
+    "pg": "^8.11.3",
+    "dotenv": "^16.3.1",
+    "jsonwebtoken": "^9.0.2",
+    "axios": "^1.6.2",
+    "cookie-parser": "^1.4.6",
+    "cors": "^2.8.5",
+    "helmet": "^7.1.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.2"
   }
 }
