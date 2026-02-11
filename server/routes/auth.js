@@ -1,7 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const { generateCodeVerifier, generateCodeChallenge, generateState } = require('../utils/pkce');
-const { getAuthorizationUrl, exchangeCodeForToken, getUserProfile } = require('../services/twitter');
+const { getAuthorizationUrl, exchangeCodeForToken, getUserProfile } = require('../services/github');
 const { upsertUser, findUserById } = require('../services/user');
 const { generateToken, getCookieOptions, verifyToken } = require('../utils/jwt');
 
@@ -20,10 +20,10 @@ setInterval(() => {
 }, 10 * 60 * 1000);
 
 /**
- * POST /auth/twitter
- * Initiate Twitter OAuth flow
+ * POST /auth/github
+ * Initiate GitHub OAuth flow
  */
-router.post('/twitter', async (req, res, next) => {
+router.post('/github', async (req, res, next) => {
   try {
     // Generate PKCE parameters
     const codeVerifier = generateCodeVerifier();
@@ -41,16 +41,16 @@ router.post('/twitter', async (req, res, next) => {
 
     res.json({ authUrl });
   } catch (error) {
-    console.error('Twitter OAuth init error:', error);
+    console.error('GitHub OAuth init error:', error);
     next(error);
   }
 });
 
 /**
- * GET /auth/twitter/callback
- * Handle Twitter OAuth callback
+ * GET /auth/github/callback
+ * Handle GitHub OAuth callback
  */
-router.get('/twitter/callback', async (req, res, next) => {
+router.get('/github/callback', async (req, res, next) => {
   try {
     const { code, state } = req.query;
 
@@ -72,10 +72,10 @@ router.get('/twitter/callback', async (req, res, next) => {
     const tokenData = await exchangeCodeForToken(code, storedData.codeVerifier);
 
     // Fetch user profile
-    const twitterProfile = await getUserProfile(tokenData.access_token);
+    const githubProfile = await getUserProfile(tokenData.access_token);
 
     // Create or update user in database
-    const user = await upsertUser(twitterProfile);
+    const user = await upsertUser(githubProfile);
 
     // Generate JWT session token
     const sessionToken = generateToken(user);
@@ -86,7 +86,7 @@ router.get('/twitter/callback', async (req, res, next) => {
     // Redirect to homepage
     res.redirect('/');
   } catch (error) {
-    console.error('Twitter OAuth callback error:', error);
+    console.error('GitHub OAuth callback error:', error);
     res.redirect('/?error=oauth_failed');
   }
 });

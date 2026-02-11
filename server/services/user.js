@@ -1,12 +1,12 @@
 const { query } = require('../../db/connection');
 
 /**
- * Find user by Twitter ID
+ * Find user by OAuth provider ID (GitHub ID stored in twitter_id column)
  */
-async function findUserByTwitterId(twitterId) {
+async function findUserByProviderId(providerId) {
   const result = await query(
     'SELECT * FROM users WHERE twitter_id = $1',
-    [twitterId]
+    [providerId]
   );
 
   return result.rows[0] || null;
@@ -25,18 +25,18 @@ async function findUserById(userId) {
 }
 
 /**
- * Create new user from Twitter profile
+ * Create new user from OAuth profile (GitHub)
  */
-async function createUser(twitterProfile) {
+async function createUser(oauthProfile) {
   const result = await query(
     `INSERT INTO users (twitter_id, username, display_name, avatar_url)
      VALUES ($1, $2, $3, $4)
      RETURNING *`,
     [
-      twitterProfile.twitterId,
-      twitterProfile.username,
-      twitterProfile.displayName,
-      twitterProfile.avatarUrl,
+      oauthProfile.githubId,
+      oauthProfile.username,
+      oauthProfile.displayName,
+      oauthProfile.avatarUrl,
     ]
   );
 
@@ -46,7 +46,7 @@ async function createUser(twitterProfile) {
 /**
  * Update existing user's profile data
  */
-async function updateUser(userId, twitterProfile) {
+async function updateUser(userId, oauthProfile) {
   const result = await query(
     `UPDATE users
      SET username = $2,
@@ -57,9 +57,9 @@ async function updateUser(userId, twitterProfile) {
      RETURNING *`,
     [
       userId,
-      twitterProfile.username,
-      twitterProfile.displayName,
-      twitterProfile.avatarUrl,
+      oauthProfile.username,
+      oauthProfile.displayName,
+      oauthProfile.avatarUrl,
     ]
   );
 
@@ -70,21 +70,21 @@ async function updateUser(userId, twitterProfile) {
  * Upsert user (create if new, update if exists)
  * This is the main function called during OAuth
  */
-async function upsertUser(twitterProfile) {
+async function upsertUser(oauthProfile) {
   // Check if user exists
-  const existingUser = await findUserByTwitterId(twitterProfile.twitterId);
+  const existingUser = await findUserByProviderId(oauthProfile.githubId);
 
   if (existingUser) {
     // Update existing user's profile data (in case username/avatar changed)
-    return await updateUser(existingUser.id, twitterProfile);
+    return await updateUser(existingUser.id, oauthProfile);
   } else {
     // Create new user
-    return await createUser(twitterProfile);
+    return await createUser(oauthProfile);
   }
 }
 
 module.exports = {
-  findUserByTwitterId,
+  findUserByProviderId,
   findUserById,
   createUser,
   updateUser,

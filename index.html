@@ -654,7 +654,7 @@
     <div class="modal">
       <h2>🎮 Welcome to Mind Reader!</h2>
       <p>
-        To save your scores and compete on the leaderboard, please log in with Twitter.
+        To save your scores and compete on the leaderboard, please log in with GitHub.
       </p>
       <p style="font-size: 0.9rem; color: #888; margin-top: 1rem;">
         <strong>Why login?</strong><br>
@@ -664,7 +664,7 @@
       </p>
       <button class="modal-btn modal-btn-primary" onclick="handleLogin()">
         <span style="display: inline-flex; align-items: center; gap: 0.5rem;">
-          🐦 Login with Twitter
+          🔗 Login with GitHub
         </span>
       </button>
       <button class="modal-btn modal-btn-secondary" onclick="hideLoginModal()">Maybe Later</button>
@@ -982,7 +982,13 @@
           rankEl.textContent = 'Submitting your score...';
           await this.submitGame();
         } else {
-          rankEl.textContent = 'Login to save your score and see your rank!';
+          // Guest user - prompt to login
+          rankEl.innerHTML = `
+            <span style="color: #aaa;">Want to save your score?</span><br>
+            <button class="modal-btn modal-btn-primary" onclick="showLoginModal()" style="margin-top: 0.5rem; font-size: 0.9rem; padding: 0.5rem 1rem;">
+              🔗 Login with GitHub
+            </button>
+          `;
         }
       }
 
@@ -1549,7 +1555,7 @@
     async function handleLogin() {
       try {
         // Request OAuth URL from backend
-        const response = await fetch('/auth/twitter', {
+        const response = await fetch('/auth/github', {
           method: 'POST',
           credentials: 'include'
         });
@@ -1557,7 +1563,7 @@
         const data = await response.json();
 
         if (data.authUrl) {
-          // Redirect to Twitter OAuth
+          // Redirect to GitHub OAuth
           window.location.href = data.authUrl;
         } else {
           alert('Failed to initiate login. Please try again.');
